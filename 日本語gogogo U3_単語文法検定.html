@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>第三課 単語・文法検定</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=Zen+Old+Mincho:wght@400;700&family=Zen+Kaku+Gothic+New:wght@500;700&family=Noto+Serif+TC:wght@400;600&display=swap">
+<style>
+/* Concept: 駅 — 切符 (train ticket) header, a route-map progress line, and each 大問 opened by a 駅名標 station-name sign */
+:root{
+  --paper:#eef0ea; --sheet:#fdfdf9; --ai:#233c63; --ai-2:#3b5b8c; --ai-soft:#e3e8f0; --shu:#b5382c; --shu-soft:#f6e3df;
+  --ink:#1b1e23; --muted:#5f6670; --line:#c9cfd6; --field:#fff; --ok:#2f6b47; --ticket:#e6eee8; --ticket-ink:#2d4a3e; --ticket-line:#a9bcb1; --board-line:rgba(255,255,255,.25); --board-rt:rgba(253,253,249,.75);
+  --f-disp:"Shippori Mincho B1","Zen Old Mincho",serif;
+  --f-sign:"Zen Kaku Gothic New","Hiragino Sans","Noto Sans TC",sans-serif;
+  --f-body:"Zen Old Mincho","Noto Serif TC","Hiragino Mincho ProN","PMingLiU",serif;
+}
+@media (prefers-color-scheme: dark){:root{
+  --paper:#10141a; --sheet:#181e27; --ai:#a7bfdf; --ai-2:#7f9cc4; --ai-soft:#232f40; --shu:#e27463; --shu-soft:#3a2522;
+  --ink:#e9e6df; --muted:#9aa3ad; --line:#38424f; --field:#12171e; --ok:#7cc49a; --ticket:#1d2a25; --ticket-ink:#a9cdb9; --ticket-line:#3d5248; --board-line:rgba(0,0,0,.25); --board-rt:rgba(24,30,39,.7); color-scheme:dark}}
+*{box-sizing:border-box}
+html{scroll-padding-top:calc(16px + env(safe-area-inset-top,0px))}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.7;
+  padding:env(safe-area-inset-top,0px) max(14px,env(safe-area-inset-right,0px)) 120px max(14px,env(safe-area-inset-left,0px))}
+ruby rt{font-size:.5em;letter-spacing:0;font-family:var(--f-body);color:var(--muted)}
+.rail{height:12px;margin:0 calc(-1 * max(14px,env(safe-area-inset-left,0px)));
+  background:repeating-linear-gradient(90deg,var(--ai) 0 28px,transparent 28px 40px),linear-gradient(var(--paper),var(--paper));
+  background-size:auto 4px,auto;background-position:0 4px,0 0;background-repeat:repeat-x}
+.wrap{max-width:880px;margin:22px auto 0}
+
+/* ── 切符 header ── */
+.ticket{position:relative;display:grid;grid-template-columns:54px 1fr auto;background:var(--ticket);color:var(--ink);
+  border-radius:6px;border:1px solid var(--ticket-line);overflow:hidden}
+.ticket .kind{background:var(--ticket-ink);color:var(--ticket);display:flex;align-items:center;justify-content:center;
+  font-family:var(--f-sign);font-weight:700;font-size:20px;letter-spacing:.3em;writing-mode:vertical-rl}
+.ticket .main{padding:18px clamp(16px,3.5vw,30px) 16px;min-width:0}
+.route-line{display:flex;align-items:center;gap:12px;font-family:var(--f-sign);font-weight:700;color:var(--ticket-ink);font-size:15px;letter-spacing:.08em}
+.route-line .arr{flex:1;max-width:120px;height:2px;background:var(--ticket-ink);position:relative}
+.route-line .arr::after{content:"";position:absolute;right:-2px;top:-4px;border:5px solid transparent;border-left:8px solid var(--ticket-ink)}
+h1{font-family:var(--f-disp);font-weight:800;color:var(--ai);font-size:clamp(26px,5.2vw,36px);margin:6px 0 0;letter-spacing:.08em;line-height:1.3}
+.sub{font-family:var(--f-disp);font-size:clamp(16px,3.4vw,19px);margin:0;letter-spacing:.05em}
+.ticket .side{display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:16px 18px 14px;border-left:2px dashed var(--ticket-line)}
+.punch{width:22px;height:22px;border-radius:50%;background:var(--paper);box-shadow:inset 0 1px 2px rgba(0,0,0,.25)}
+.seal{width:72px;height:72px;border-radius:50%;border:3px double var(--shu);color:var(--shu);display:grid;place-items:center;
+  font-family:var(--f-disp);font-weight:800;font-size:14px;line-height:1.1;text-align:center;transform:rotate(-8deg)}
+.seal b{display:block;font-size:25px}
+.meta{display:flex;flex-wrap:wrap;margin-top:14px;border-top:1px solid var(--ticket-line)}
+.meta>div{flex:1 1 130px;padding:8px 14px 0 0;min-width:0}
+.meta b{display:block;font-size:11px;letter-spacing:.16em;color:var(--ticket-ink);font-family:var(--f-sign);font-weight:700}
+.meta input{width:100%;border:none;border-bottom:1.5px solid var(--ticket-ink);background:transparent;font:inherit;font-size:17px;color:var(--ink);padding:2px 0}
+.meta input:focus{outline:none;border-bottom-color:var(--shu)}
+.meta .pass{color:var(--shu)}
+@media (max-width:560px){.ticket{grid-template-columns:40px 1fr}.ticket .side{display:none}.ticket .kind{font-size:16px}}
+.howto{font-size:14px;color:var(--muted);margin:14px 4px 0}
+
+/* ── route-map progress ── */
+.route{list-style:none;margin:18px 0 0;padding:0 6px;display:flex;justify-content:space-between;position:relative}
+.route::before{content:"";position:absolute;left:22px;right:22px;top:15px;height:4px;background:var(--ai);border-radius:2px}
+.route li{position:relative;z-index:1}
+.route a{display:flex;flex-direction:column;align-items:center;gap:3px;text-decoration:none;color:var(--muted);font-family:var(--f-sign);font-size:12px;font-weight:700}
+.route a i{display:block;width:34px;height:34px;border-radius:50%;background:var(--sheet);border:4px solid var(--ai);
+  font-style:normal;display:grid;place-items:center;color:var(--ai);font-size:14px;transition:background .2s}
+.route a.on i{background:var(--shu);border-color:var(--shu);color:#fff}
+.route a:focus-visible i{outline:2px solid var(--shu);outline-offset:2px}
+
+/* ── section + 駅名標 ── */
+section.q{margin-top:28px;background:var(--sheet);border:1px solid var(--line);border-radius:4px;overflow:hidden}
+.sign{background:var(--sheet);text-align:center;border-bottom:1px solid var(--line)}
+.sign .nm{padding:14px 12px 6px}
+.sign .k{display:block;font-family:var(--f-sign);font-size:12px;font-weight:700;letter-spacing:.3em;color:var(--muted)}
+.sign h2{margin:0;font-family:var(--f-sign);font-weight:700;font-size:clamp(24px,4.6vw,30px);letter-spacing:.2em;color:var(--ink);line-height:1.35}
+.sign .zh{display:block;font-size:14px;color:var(--muted);letter-spacing:.05em}
+.sign .bar{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--ai);color:var(--sheet);
+  font-family:var(--f-sign);font-weight:700;font-size:13px;padding:5px 14px;letter-spacing:.08em}
+.sign .bar .pt{background:var(--sheet);color:var(--ai);border-radius:999px;padding:0 10px;font-variant-numeric:tabular-nums}
+.body{padding:16px clamp(14px,3.4vw,30px) 22px;min-width:0}
+.inst{font-size:14.5px;color:var(--muted);margin:0 0 14px;padding-bottom:10px;border-bottom:1px dotted var(--line)}
+.n{color:var(--shu);font-weight:700;font-size:14px;font-variant-numeric:tabular-nums;flex:none;min-width:1.5em;font-family:var(--f-disp)}
+.jp{font-family:var(--f-disp);font-size:18px}
+input.t,select{font:inherit;font-size:16px;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:2px;padding:7px 9px}
+
+/* pills (choice buttons) */
+.pills{display:inline-flex;gap:6px;flex-wrap:wrap}
+.pills label{cursor:pointer}
+.pills input{position:absolute;opacity:0;pointer-events:none}
+.pills span{display:block;text-align:center;padding:5px 12px;border:1.5px solid var(--ai-2);border-radius:999px;font-family:var(--f-disp);font-size:16px;color:var(--ai);background:var(--field)}
+.pills input:checked+span{background:var(--ai);color:var(--sheet);border-color:var(--ai)}
+.pills input:focus-visible+span{outline:2px solid var(--shu);outline-offset:2px}
+
+/* 一 words */
+.tags{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.tg{display:flex;flex-direction:column;gap:6px;padding:10px 12px 12px;border:1px solid var(--line);border-top:4px solid var(--ai);background:var(--sheet)}
+.tg .w{display:flex;gap:8px;align-items:baseline;font-family:var(--f-disp);font-size:24px}
+
+/* 二 clocks */
+.clocks{display:grid;grid-template-columns:repeat(auto-fill,minmax(350px,1fr));gap:14px}
+.clk{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center;border:1px solid var(--line);padding:10px 12px;background:var(--field)}
+.clk svg{width:112px;height:112px}
+.clk .opts{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.clk .opts .pills{flex-direction:column}
+.clk .pills span{white-space:nowrap}
+.clk .top{grid-column:1/-1;display:flex;gap:8px;align-items:baseline}
+
+/* 三 board */
+.board{background:var(--ai);color:var(--sheet);border-radius:4px;padding:12px 16px 14px;margin-bottom:12px}
+.board .ttl{font-family:var(--f-sign);font-weight:700;letter-spacing:.25em;font-size:15px;text-align:center;margin-bottom:8px}
+.board table{width:100%;border-collapse:collapse;font-size:16px}
+.board td{padding:6px 8px;border-top:1px solid var(--board-line)}
+.board td:first-child{font-family:var(--f-disp);font-size:18px}
+.board td:last-child{text-align:right;font-family:var(--f-sign);font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.04em}
+.board rt{color:var(--board-rt)}
+.tf{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:10px 0;border-bottom:1px dotted var(--line)}
+.tf:last-child{border-bottom:none}
+.tf .s{flex:1 1 320px;min-width:0;font-family:var(--f-disp);font-size:18px}
+
+/* 四 blanks */
+.pbank{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.pbank span{font-family:var(--f-disp);font-size:17px;padding:2px 10px;border:1.5px solid var(--shu);color:var(--shu)}
+.pt-line{font-family:var(--f-disp);font-size:18px;line-height:2.4;padding:4px 0;border-bottom:1px dotted var(--line);display:flex;gap:10px}
+.pt-line:last-child{border-bottom:none}
+.pt-line .n{padding-top:8px}
+.pt-line .ctx{font-family:var(--f-body);font-size:13.5px;color:var(--muted)}
+select.box{display:inline-block;min-width:4.6em;padding:2px 4px;text-align:center;text-align-last:center;font-family:var(--f-disp);font-size:17px;
+  border:1.5px solid var(--shu);background:var(--shu-soft);color:var(--ink);border-radius:0;vertical-align:middle;appearance:none;-webkit-appearance:none}
+
+/* 五 grid */
+.grid5{overflow-x:auto}
+.grid5 table{border-collapse:collapse;width:100%;min-width:520px;font-family:var(--f-disp);font-size:19px}
+.grid5 th,.grid5 td{border:1px solid var(--line);padding:8px;text-align:center}
+.grid5 th{background:var(--ai-soft);font-family:var(--f-body);font-size:14px;font-weight:600;color:var(--ai)}
+.grid5 td.lab{font-family:var(--f-body);font-size:14px;color:var(--muted);text-align:left;white-space:nowrap}
+.grid5 select{font-family:var(--f-disp);font-size:17px;border:1.5px solid var(--shu);background:var(--shu-soft);border-radius:0;padding:2px 6px}
+
+/* 六 map */
+.mapwrap{border:1px solid var(--line);background:var(--ai-soft);margin-bottom:8px}
+.mapwrap svg{display:block;width:100%;height:auto}
+.ex{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:10px 0;border-bottom:1px dotted var(--line)}
+.ex:last-child{border-bottom:none}
+.ex .s{flex:1 1 300px;min-width:0;font-family:var(--f-disp);font-size:18px}
+
+/* 七 build */
+.build{padding:12px 0;border-bottom:1px dotted var(--line)}
+.build:last-child{border-bottom:none}
+.build .top{display:flex;gap:10px;align-items:baseline;margin-bottom:8px}
+.build .zh{font-size:15px;color:var(--muted)}
+.slot{min-height:52px;border-bottom:2px solid var(--ai);display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 0;margin-bottom:8px}
+.slot:empty::before{content:"點選下方詞塊排成句子";font-size:13px;color:var(--muted)}
+.pool{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:inherit;font-family:var(--f-disp);font-size:18px;padding:4px 12px;border:1.5px solid var(--ai-2);background:var(--field);color:var(--ink);cursor:pointer;border-radius:2px;line-height:1.9}
+.slot .chip{background:var(--ai);color:var(--sheet);border-color:var(--ai)}
+.slot .chip rt{color:var(--board-rt)}
+.chip:focus-visible{outline:2px solid var(--shu);outline-offset:2px}
+.reset{font:inherit;font-size:13px;border:none;background:none;color:var(--muted);text-decoration:underline;cursor:pointer;margin-left:auto}
+
+/* 八・九 */
+.qa{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;padding:12px 0;border-bottom:1px dotted var(--line)}
+.qa:last-child{border-bottom:none}
+.qa .n{padding-top:6px}
+.qa p{margin:0;font-family:var(--f-disp);font-size:18px;min-width:0;line-height:2}
+.qa .ctx{display:block;font-family:var(--f-body);font-size:13.5px;color:var(--muted);line-height:1.6}
+.qa .mini{display:inline-flex;align-items:center;gap:8px;font-family:var(--f-body);font-size:13.5px;color:var(--muted)}
+.qa .mini svg{width:84px;height:84px}
+
+/* handwriting pads */
+.pad{position:relative;grid-column:2;border:1px solid var(--line);background:var(--field);border-radius:2px;
+  background-image:linear-gradient(transparent calc(50% - .5px),var(--ai-soft) calc(50% - .5px),var(--ai-soft) calc(50% + .5px),transparent calc(50% + .5px))}
+.tg .pad{grid-column:auto}
+.pad canvas{display:block;width:100%;touch-action:none;cursor:crosshair}
+.pad .tools{position:absolute;top:4px;right:4px;display:flex;gap:4px}
+.pad .tools button{font:inherit;font-size:12px;padding:2px 8px;border:1px solid var(--line);background:var(--sheet);color:var(--muted);border-radius:2px;cursor:pointer}
+.pad .hint{position:absolute;left:10px;bottom:4px;font-size:12px;color:var(--muted);pointer-events:none}
+.pad.has .hint{display:none}
+
+/* bar + result */
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--sheet);border-top:3px solid var(--ai);
+  padding:10px max(14px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(14px,env(safe-area-inset-left,0px))}
+.bar .in{max-width:880px;margin:0 auto;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.prog{flex:1 1 160px;font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+button.btn{font:inherit;font-size:15px;cursor:pointer;border-radius:2px;padding:8px 18px;border:1.5px solid var(--ai);background:transparent;color:var(--ai)}
+button.main{background:var(--shu);border-color:var(--shu);color:#fff;font-weight:700}
+button.btn:focus-visible{outline:2px solid var(--ai);outline-offset:2px}
+.confirm{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:14px}
+.done{border:2px solid var(--ok);background:var(--sheet);padding:18px;margin-top:28px;border-radius:4px}
+.done h2{margin:0;font-family:var(--f-disp);color:var(--ok);font-size:22px}
+.done h2 small{font-family:var(--f-body);font-weight:400;font-size:14px;color:var(--muted);margin-left:8px}
+.note{font-size:13.5px;color:var(--muted);margin:6px 0 10px}
+.locked .q{pointer-events:none}
+.ak{margin-top:18px}
+.ak h3{margin:0 0 6px;font-family:var(--f-disp);font-size:17px;color:var(--ai);display:flex;gap:10px;align-items:center}
+.ak .kk{background:var(--ai);color:var(--sheet);font-size:13px;padding:1px 8px;letter-spacing:.1em;font-family:var(--f-sign)}
+.akt{width:100%;border-collapse:collapse;font-size:16px}
+.akt th{font-size:12px;color:var(--muted);font-weight:400;text-align:left;padding:2px 6px;border-bottom:1.5px solid var(--ai-2)}
+.akt td{padding:6px;border-bottom:1px dotted var(--line);vertical-align:top;line-height:2}
+.akt td.no{color:var(--shu);font-family:var(--f-disp);font-weight:700;width:2em}
+.akt b{color:var(--ok);font-weight:600}
+.akt td.you{color:var(--muted);font-size:15px}
+.akt td.mk{width:2em;text-align:center;font-family:var(--f-disp);font-weight:800}
+.akt td.mk.ok{color:var(--shu)} .akt td.mk.ng{color:var(--ai)}
+
+/* inline marking after 交卷 */
+.res{grid-column:1/-1;flex-basis:100%;display:flex;gap:8px;align-items:center;font-size:15px;margin-top:6px;line-height:1.8;font-family:var(--f-body)}
+.res .m{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-family:var(--f-disp);font-weight:800;font-size:16px}
+.res.ok .m{border:2.5px solid var(--shu);color:var(--shu)}
+.res.ng .m{background:var(--ai);color:var(--sheet)}
+.res.tb .m{width:auto;height:auto;border-radius:3px;border:1.5px dashed var(--muted);color:var(--muted);font-size:12px;padding:0 6px}
+.res.ok span:last-child{color:var(--muted)}
+.res b{color:var(--ok);font-weight:700;font-family:var(--f-disp)}
+.qa .res,.pad+.res{grid-column:2}
+.tg .res{grid-column:auto}
+.pt-line.marked{flex-wrap:wrap}
+.pt-line .res{padding-left:2.2em}
+.pills label.right span{border-color:var(--ok);box-shadow:0 0 0 2px var(--ok)}
+.pills label.right input:checked+span{background:var(--ok);border-color:var(--ok);color:#fff}
+.pills label.wrong input:checked+span{background:var(--shu-soft);color:var(--shu);border-color:var(--shu);text-decoration:line-through}
+select.ok{border-color:var(--ok)!important;box-shadow:0 0 0 2px var(--ok)}
+select.ng{border-color:var(--ai)!important;text-decoration:line-through}
+.fixc{font-size:14px;color:var(--ok);font-weight:700;margin-top:2px}
+.secscore{font-family:var(--f-sign);font-weight:700;font-size:13px;color:var(--shu);margin-left:8px}
+
+/* PDF export: light palette, no patterns */
+:root.pdfmode{--paper:#eef0ea; --sheet:#fdfdf9; --ai:#233c63; --ai-2:#3b5b8c; --ai-soft:#e3e8f0; --shu:#b5382c; --shu-soft:#f6e3df;
+  --ink:#1b1e23; --muted:#5f6670; --line:#c9cfd6; --field:#fff; --ok:#2f6b47; --ticket:#e6eee8; --ticket-ink:#2d4a3e; --ticket-line:#a9bcb1; --board-line:rgba(255,255,255,.25); --board-rt:rgba(253,253,249,.75); color-scheme:light}
+.pdfmode .ticket .kind{writing-mode:horizontal-tb;flex-direction:column;letter-spacing:0;line-height:1.3;text-align:center;word-break:break-all;padding:0 14px}
+.pdfmode .route-line .arr::after{display:none}
+.pdfmode .reset,.pdfmode .pad .tools,.pdfmode .pad .hint{display:none}
+.pdfmode .pad{background-image:none;border-color:var(--ai-2)}
+.pdfmode section.q,.pdfmode .ticket,.pdfmode .done{overflow:visible;border-radius:0}
+.pdfmode .sign .bar{display:none}
+.pdfmode .sign{border-bottom:4px solid var(--ai)}
+.ptx{display:none}
+.pdfmode .ptx{display:inline}
+.pdfmode section.q{margin-top:14px}
+.pdfmode .body{padding-top:10px;padding-bottom:12px}
+.pdfmode .done{margin-top:14px}
+.pdfmode .pills label.right span{border-width:3px;border-color:var(--ok);box-shadow:none}
+.pdfmode select.ok{border-width:3px;box-shadow:none}
+@media (prefers-reduced-motion:reduce){.route a i{transition:none}}
+</style>
+</head>
+<body>
+<div class="rail" aria-hidden="true"></div>
+<div class="wrap" id="sheet">
+
+  <header class="ticket">
+    <div class="kind" aria-hidden="true">検定券</div>
+    <div class="main">
+      <div class="route-line" aria-label="第二課到第三課"><span>第二課</span><span class="arr"></span><span>第三課</span></div>
+      <h1>単語・文法検定</h1>
+      <p class="sub" id="subt"></p>
+      <div class="meta">
+        <div><b>受験者</b><input id="name" aria-label="受験者" autocomplete="name"></div>
+        <div><b>試験日</b><span id="date"></span></div>
+        <div><b>所要時間</b>45 分</div>
+        <div><b>得点</b>／100　<span class="pass">合格 80</span></div>
+      </div>
+    </div>
+    <div class="side" aria-hidden="true"><span class="punch"></span><div class="seal"><span><b>三</b>検定</span></div></div>
+  </header>
+  <p class="howto">範圍：時間的說法（〜時〜分・半・前・ちょうど）・〜から〜まで・こちら／そちら／あちら／どちら・〜はどちらでしょうか。大問一・八・九用 Apple Pencil 或手指手寫；其他大問點選作答。寫完按「交卷・看結果」，最後會出現解答，自己對照訂正，再按「儲存 PDF」保存。</p>
+  <ol class="route" id="route" aria-label="各大問作答進度"></ol>
+
+  <section class="q" id="s1">
+    <div class="sign"><div class="nm"><span class="k">大問一<span class="ptx">　・　2分×8</span></span><h2>よみかた</h2><span class="zh">讀音・漢字 → 平假名（手寫）</span></div>
+      <div class="bar"><span></span><span class="pt">2分×8</span><span>大問二 →</span></div></div>
+    <div class="body"><p class="inst">在格子裡手寫平假名讀音。</p><div class="tags" id="p1"></div></div>
+  </section>
+
+  <section class="q" id="s2">
+    <div class="sign"><div class="nm"><span class="k">大問二<span class="ptx">　・　2分×6</span></span><h2>なんじ</h2><span class="zh">看時鐘選讀音</span></div>
+      <div class="bar"><span>← 大問一</span><span class="pt">2分×6</span><span>大問三 →</span></div></div>
+    <div class="body"><p class="inst">看時鐘，選出正確的讀法。第 6 題請用「〜前（まえ）」的說法。</p><div class="clocks" id="p2"></div></div>
+  </section>
+
+  <section class="q" id="s3">
+    <div class="sign"><div class="nm"><span class="k">大問三<span class="ptx">　・　2分×5</span></span><h2>あんないばん</h2><span class="zh">看告示板・判斷對錯</span></div>
+      <div class="bar"><span>← 大問二</span><span class="pt">2分×5</span><span>大問四 →</span></div></div>
+    <div class="body"><p class="inst">看車站前的營業時間告示板，句子正確選「○」，錯誤選「✕」。</p><div class="board" id="board"></div><div id="p3"></div></div>
+  </section>
+
+  <section class="q" id="s4">
+    <div class="sign"><div class="nm"><span class="k">大問四<span class="ptx">　・　2分×6</span></span><h2>ことば</h2><span class="zh">選出適當的詞</span></div>
+      <div class="bar"><span>← 大問三</span><span class="pt">2分×6</span><span>大問五 →</span></div></div>
+    <div class="body"><p class="inst">從下列詞語中選出適當的填入方框（每個只用一次）。</p>
+      <div class="pbank" aria-hidden="true"><span>から</span><span>まで</span><span>ちょうど</span><span>半</span><span>前</span><span>どちら</span></div>
+      <div id="p4"></div></div>
+  </section>
+
+  <section class="q" id="s5">
+    <div class="sign"><div class="nm"><span class="k">大問五<span class="ptx">　・　2分×4</span></span><h2>こそあど</h2><span class="zh">完成表格</span></div>
+      <div class="bar"><span>← 大問四</span><span class="pt">2分×4</span><span>大問六 →</span></div></div>
+    <div class="body"><p class="inst">選出空格裡正確的詞，完成下面的表。</p><div class="grid5" id="p5"></div></div>
+  </section>
+
+  <section class="q" id="s6">
+    <div class="sign"><div class="nm"><span class="k">大問六<span class="ptx">　・　2分×5</span></span><h2>えきのちず</h2><span class="zh">看地圖・選出口</span></div>
+      <div class="bar"><span>← 大問五</span><span class="pt">2分×5</span><span>大問七 →</span></div></div>
+    <div class="body"><p class="inst">你在車站裡問路。看地圖，選出每個地點最近的出口。</p>
+      <div class="mapwrap" id="map"></div><div id="p6"></div></div>
+  </section>
+
+  <section class="q" id="s7">
+    <div class="sign"><div class="nm"><span class="k">大問七<span class="ptx">　・　2分×4</span></span><h2>ならべかえ</h2><span class="zh">排列句子</span></div>
+      <div class="bar"><span>← 大問六</span><span class="pt">2分×4</span><span>大問八 →</span></div></div>
+    <div class="body"><p class="inst">依中文意思，依序點選詞塊組成句子。點選上方已排好的詞塊可以放回。</p><div id="p7"></div></div>
+  </section>
+
+  <section class="q" id="s8">
+    <div class="sign"><div class="nm"><span class="k">大問八<span class="ptx">　・　4分×3</span></span><h2>かいわ</h2><span class="zh">回答問題（手寫）</span></div>
+      <div class="bar"><span>← 大問七</span><span class="pt">4分×3</span><span>大問九 →</span></div></div>
+    <div class="body"><p class="inst">你是 B。依照提示，手寫完整的日文句子回答。</p><div id="p8"></div></div>
+  </section>
+
+  <section class="q" id="s9">
+    <div class="sign"><div class="nm"><span class="k">大問九<span class="ptx">　・　6分×2</span></span><h2>わたしのばあい</h2><span class="zh">關於自己（手寫）</span></div>
+      <div class="bar"><span>← 大問八</span><span class="pt">6分×2</span><span></span></div></div>
+    <div class="body"><p class="inst">依自己的情況，手寫日文回答。</p><div id="p9"></div></div>
+  </section>
+
+  <div id="result" hidden></div>
+</div>
+<div class="rail" aria-hidden="true" style="margin-top:28px"></div>
+
+<div class="bar"><div class="in">
+  <div class="prog" id="progTxt">已作答 0 / 0</div>
+  <div id="actions"><button class="btn main" id="submit" type="button">交卷・看結果</button></div>
+</div></div>
+
+<script>
+/* furigana: 漢字{かな} → <ruby> */
+const R=s=>String(s).replace(/([々一-鿿]+)\{([^}]+)\}/g,"<ruby>$1<rt>$2</rt></ruby>");
+const PLAIN=s=>String(s).replace(/\{[^}]+\}/g,"");
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+/* ── content ── */
+const P1=["図書館","郵便局","授業","午前","午後","北口","映画館","東口"];
+const KEY1=["としょかん","ゆうびんきょく","じゅぎょう","ごぜん","ごご","きたぐち","えいがかん","ひがしぐち"];
+
+const P2=[[7,20,["ななじ にじゅっぷん","しちじ にじゅっぷん","しちじ にじゅうふん"],1],
+  [4,6,["よんじ ろっぷん","よじ ろくふん","よじ ろっぷん"],2],
+  [9,30,["くじ はん","きゅうじ はん","くじ さんじゅうふん"],0],
+  [1,3,["いちじ さんふん","いちじ さんぷん","いちじ みっぷん"],1],
+  [10,45,["じゅうじ よんじゅうごふん","とおじ よんじゅうごふん","じゅうじ よんじゅうごぷん"],0],
+  [2,57,["にじ さんぷん まえ","さんじ さんぷん まえ","さんじ ななふん まえ"],1]];
+
+const BOARD=[["デパート","10:00 a.m. – 8:00 p.m."],["銀行{ぎんこう}","9:00 a.m. – 3:00 p.m."],["郵便局","9:00 a.m. – 5:00 p.m."],
+  ["図書館","9:30 a.m. – 9:00 p.m."],["映画館","11:00 a.m. – 11:00 p.m."],["スーパー","8:00 a.m. – 10:00 p.m."]];
+const P3=["銀行{ぎんこう}は午前九時{くじ}から午後三時{さんじ}までです。","郵便局は午後五時{ごじ}からです。","図書館は九時半{くじはん}からです。",
+  "デパートは午前十時{じゅうじ}から午後七時{しちじ}までです。","スーパーは夜{よる}十時{じゅうじ}までです。"];
+const KEY3=["○","✕","○","✕","○"];
+const WHY3=["","郵便局是從早上九點開始，到下午五點。","","デパート 是到下午八點（午後八時）。",""];
+
+const P4=[["","授業は九時{くじ}","十二時{じゅうにじ}までです。"],["","会議{かいぎ}は一時{いちじ}から五時{ごじ}","です。"],
+  ["（時鐘 6:00）","A：今{いま}何時{なんじ}ですか。　B：","六時{ろくじ}です。"],["","三時{さんじ}","です。＝三時三十分{さんじさんじゅっぷん}です。"],
+  ["（1:55）","今{いま}二時五分{にじごふん}","です。"],["","すみません、お手洗{てあら}いは","でしょうか。"]];
+const BANK=["から","まで","ちょうど","半","前","どちら"];
+const KEY4=["から","まで","ちょうど","半","前","どちら"];
+
+const KO5=["これ","それ","あれ","どれ","ここ","そこ","あそこ","あこ","どこ","こちら","そちら","あちら","どちら"];
+const G5=[["指東西","これ","それ","あれ","どれ"],["指地方","ここ","そこ","#1","どこ"],["方向・禮貌","#2","そちら","#3","#4"]];
+const KEY5=["あそこ","こちら","あちら","どちら"];
+
+const EXITS=["北口","南口","東口","西口"];
+const P6=[["銀行{ぎんこう}","南口"],["デパート","東口"],["スーパー","西口"],["映画館","北口"],["タクシー乗{の}り場{ば}","東口"]];
+
+const P7=[["百貨公司從幾點開到幾點？",["何時{なんじ}まで","デパートは","ですか。","何時{なんじ}から"],"デパートは何時から何時までですか。"],
+  ["銀行從早上九點開到下午三點。",["午後三時{さんじ}まで","銀行{ぎんこう}は","です。","午前九時{くじ}から"],"銀行は午前九時から午後三時までです。"],
+  ["不好意思，計程車招呼站在哪邊呢？",["どちらでしょうか。","すみません、","タクシー乗{の}り場{ば}は"],"すみません、タクシー乗り場はどちらでしょうか。"],
+  ["英文考試十點開始喔。",["十時{じゅうじ}から","英語{えいご}の","ですよ。","テストは"],"英語のテストは十時からですよ。"]];
+
+const P8=[["clock","看時鐘回答：","A：すみません、今{いま}何時{なんじ}ですか。"],
+  ["","看大問三的告示板回答：","A：図書館は何時{なんじ}から何時{なんじ}までですか。"],
+  ["","看大問六的地圖回答（用「あちら」）：","A：あのう、郵便局はどちらでしょうか。"]];
+const KEY8=["八時十五分{はちじじゅうごふん}です。","（図書館は）午前九時半{くじはん}から午後九時{くじ}までです。","郵便局は、ええと、あちらです。北口{きたぐち}です。"];
+
+const P9=[["","陳{ちん}さんの大学{だいがく}の授業は何時{なんじ}から何時{なんじ}までですか。"],["寫下你現在看到的時間：","今{いま}何時{なんじ}ですか。"]];
+const KEY9=["わたしの授業は午前十時{じゅうじ}から午後三時{さんじ}までです。（依自己情況）","今{いま}、午後四時十分{よじじゅっぷん}です。（依交卷時的時間）"];
+
+/* ── builders ── */
+function clockSVG(h,m,size,label){const ma=m*6,ha=(h%12)*30+m*.5,p=(a,r)=>[(50+r*Math.sin(a*Math.PI/180)).toFixed(1),(50-r*Math.cos(a*Math.PI/180)).toFixed(1)];
+  const [hx,hy]=p(ha,17),[mx,my]=p(ma,26);let ticks="",nums="";for(let i=0;i<12;i++){const [x1,y1]=p(i*30,41),[x2,y2]=p(i*30,i%3?43:45);ticks+=`M${x1} ${y1}L${x2} ${y2}`;const [tx,ty]=p(i*30,34);nums+=`<text x="${tx}" y="${(+ty+4.3).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ai)" font-family="Zen Kaku Gothic New,sans-serif">${i||12}</text>`}
+  return `<svg viewBox="0 0 100 100" width="${size}" height="${size}" role="img" aria-label="${label}"><circle cx="50" cy="50" r="46" fill="var(--sheet)" stroke="var(--ai)" stroke-width="3"/><path d="${ticks}" stroke="var(--ai)" stroke-width="2.5"/>${nums}<line x1="50" y1="50" x2="${hx}" y2="${hy}" stroke="var(--ink)" stroke-width="5" stroke-linecap="round"/><line x1="50" y1="50" x2="${mx}" y2="${my}" stroke="var(--shu)" stroke-width="3" stroke-linecap="round"/><circle cx="50" cy="50" r="4" fill="var(--ink)"/></svg>`}
+const padHTML=(id,h,label)=>`<div class="pad" data-id="${id}" data-h="${h}" aria-label="${label} 手寫作答區"><canvas></canvas><span class="hint">在這裡手寫</span><div class="tools"><button type="button" data-undo="${id}">復原</button><button type="button" data-clear="${id}">清除</button></div></div>`;
+const pills=(name,opts)=>`<span class="pills">${opts.map(o=>`<label><input type="radio" name="${name}" value="${esc(o)}"><span>${o}</span></label>`).join("")}</span>`;
+
+$("subt").innerHTML=R("第三課{だいさんか}　デパートは何時{なんじ}から何時{なんじ}までですか");
+$("p1").innerHTML=P1.map((w,i)=>`<div class="tg"><span class="w"><span class="n">${i+1}</span>${w}</span>${padHTML("p1_"+(i+1),96,"大問一 "+(i+1))}</div>`).join("");
+$("p2").innerHTML=P2.map(([h,m,o],i)=>`<div class="clk" role="radiogroup" aria-label="大問二 ${i+1}">${clockSVG(h,m,112,`時鐘 ${i+1}`)}<div class="opts"><span class="n">${i+1}</span>${pills("p2_"+(i+1),o)}</div></div>`).join("");
+$("board").innerHTML=`<div class="ttl">${R("営業時間{えいぎょうじかん}")}</div><table>${BOARD.map(([a,b])=>`<tr><td>${R(a)}</td><td>${b}</td></tr>`).join("")}</table>`;
+$("p3").innerHTML=P3.map((s,i)=>`<div class="tf" role="radiogroup" aria-label="大問三 ${i+1}"><span class="n">${i+1}</span><span class="s">${R(s)}</span>${pills("p3_"+(i+1),["○","✕"])}</div>`).join("");
+$("p4").innerHTML=P4.map(([c,a,b],i)=>`<div class="pt-line"><span class="n">${i+1}</span><span>${c?`<span class="ctx">${c}</span> `:""}${R(a)}<select class="box" id="p4_${i+1}" aria-label="大問四 ${i+1}"><option value=""></option>${BANK.map(p=>`<option>${p}</option>`).join("")}</select>${R(b)}</span></div>`).join("");
+$("p5").innerHTML=`<table><thead><tr><th></th><th>こ（這）</th><th>そ（那）</th><th>あ（那，遠）</th><th>ど（哪）</th></tr></thead><tbody>${G5.map(r=>`<tr><td class="lab">${r[0]}</td>${r.slice(1).map(c=>c[0]==="#"?`<td><select id="p5_${c.slice(1)}" aria-label="大問五 ${c.slice(1)}"><option value="">（${c.slice(1)}）</option>${KO5.map(k=>`<option>${k}</option>`).join("")}</select></td>`:`<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+$("map").innerHTML=`<svg viewBox="0 0 640 330" role="img" aria-label="車站地圖：北口附近有郵便局和映画館；東口附近有デパート和タクシー乗り場；西口附近有スーパー和公園；南口附近有銀行和図書館。">
+<rect x="250" y="110" width="140" height="110" rx="14" fill="var(--ai)"/>
+<text x="320" y="176" text-anchor="middle" font-size="40" font-weight="800" fill="var(--sheet)" font-family="Shippori Mincho B1,serif">駅</text>
+${[["北口",320,96],["南口",320,246],["西口",222,170],["東口",418,170]].map(([t,x,y])=>`<rect x="${x-34}" y="${y-17}" width="68" height="26" rx="13" fill="var(--shu)"/><text x="${x}" y="${y+2}" text-anchor="middle" font-size="16" font-weight="700" fill="#fff" font-family="Zen Kaku Gothic New,sans-serif">${t}</text>`).join("")}
+${[["郵便局","",215,30],["映画館","",425,30],["デパート","",555,120],["タクシー乗り場","のりば",555,215],["スーパー","",85,120],["公園","こうえん",85,215],["銀行","ぎんこう",215,295],["図書館","",425,295]].map(([t,r,x,y])=>`<rect x="${x-70}" y="${y-22}" width="140" height="40" rx="4" fill="var(--sheet)" stroke="var(--ai-2)" stroke-width="1.5"/>${r?`<text x="${x}" y="${y-8}" text-anchor="middle" font-size="10" fill="var(--muted)">${r}</text>`:""}<text x="${x}" y="${y+(r?11:6)}" text-anchor="middle" font-size="${t.length>5?15:17}" font-weight="700" fill="var(--ink)" font-family="Shippori Mincho B1,serif">${t}</text>`).join("")}
+</svg>`;
+$("p6").innerHTML=P6.map(([w],i)=>`<div class="ex" role="radiogroup" aria-label="大問六 ${i+1}"><span class="n">${i+1}</span><span class="s">すみません、${R(w)}はどちらでしょうか。<br>── あちらです。（　　）です。</span>${pills("p6_"+(i+1),EXITS)}</div>`).join("");
+$("p7").innerHTML=P7.map(([zh,ch],i)=>`<div class="build" data-i="${i+1}"><div class="top"><span class="n">${i+1}</span><span class="zh">${zh}</span><button class="reset" type="button" data-reset="${i+1}">重排</button></div><div class="slot" id="slot${i+1}" aria-label="大問七 ${i+1} 作答區"></div><div class="pool" id="pool${i+1}"></div></div>`).join("");
+$("p8").innerHTML=P8.map(([k,c,q],i)=>`<div class="qa"><span class="n">${i+1}</span><p><span class="ctx">${k==="clock"?`<span class="mini">${clockSVG(8,15,84,"時鐘 8:15")}${c}</span>`:c}</span>${R(q)}<br>B：</p>${padHTML("p8_"+(i+1),130,"大問八 "+(i+1))}</div>`).join("");
+$("p9").innerHTML=P9.map(([c,q],i)=>`<div class="qa"><span class="n">${i+1}</span><p>${c?`<span class="ctx">${c}</span>`:""}${R(q)}</p>${padHTML("p9_"+(i+1),150,"大問九 "+(i+1))}</div>`).join("");
+$("date").textContent="2026/12/8";
+const KANJI=["一","二","三","四","五","六","七","八","九"];
+$("route").innerHTML=KANJI.map((k,i)=>`<li><a href="#s${i+1}" id="st${i+1}" aria-label="大問${k}"><i>${k}</i></a></li>`).join("");
+
+/* ── handwriting pads ── strokes stored as [x/width, y/height, pressure] */
+const INK={};const PADS={};let penSeen=false,locked=false;
+function inkColor(){return getComputedStyle(document.documentElement).getPropertyValue("--ink").trim()||"#1b1e23"}
+function drawStrokes(ctx,strokes,w,h,color,scale){ctx.strokeStyle=color;ctx.lineCap="round";ctx.lineJoin="round";
+  for(const st of strokes){if(!st.length)continue;
+    if(st.length===1){ctx.beginPath();ctx.fillStyle=color;ctx.arc(st[0][0]*w,st[0][1]*h,1.6*scale,0,7);ctx.fill();continue}
+    for(let k=1;k<st.length;k++){const a=st[k-1],b=st[k];ctx.lineWidth=(1.6+2.6*(b[2]??.5))*scale;
+      ctx.beginPath();ctx.moveTo(a[0]*w,a[1]*h);ctx.lineTo(b[0]*w,b[1]*h);ctx.stroke()}}}
+function sizePad(id){const P=PADS[id],cv=P.cv,r=cv.parentElement.getBoundingClientRect(),dpr=window.devicePixelRatio||1;
+  const w=Math.max(10,Math.round(r.width-2)),h=P.h;P.w=w;cv.style.height=h+"px";cv.width=w*dpr;cv.height=h*dpr;
+  const ctx=cv.getContext("2d");ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);drawStrokes(ctx,INK[id],w,h,inkColor(),1);
+  P.el.classList.toggle("has",INK[id].length>0)}
+document.querySelectorAll(".pad").forEach(el=>{const id=el.dataset.id,cv=el.querySelector("canvas");INK[id]=INK[id]||[];
+  PADS[id]={el,cv,h:+el.dataset.h,w:0};let cur=null,pid=null;
+  const pt=e=>{const r=cv.getBoundingClientRect();return [Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),Math.min(1,Math.max(0,(e.clientY-r.top)/r.height)),e.pointerType==="pen"?(e.pressure||.5):.5]};
+  cv.addEventListener("pointerdown",e=>{if(locked)return;if(e.pointerType==="pen")penSeen=true;if(penSeen&&e.pointerType==="touch")return;
+    e.preventDefault();cv.setPointerCapture(e.pointerId);pid=e.pointerId;cur=[pt(e)];INK[id].push(cur);sizePad(id)});
+  cv.addEventListener("pointermove",e=>{if(!cur||e.pointerId!==pid)return;e.preventDefault();
+    const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];for(const ev of evs)cur.push(pt(ev));
+    const P=PADS[id],ctx=cv.getContext("2d"),n=cur.length;if(n>=2){const a=cur[n-2],b=cur[n-1];ctx.strokeStyle=inkColor();ctx.lineCap="round";ctx.lineWidth=1.6+2.6*b[2];ctx.beginPath();ctx.moveTo(a[0]*P.w,a[1]*P.h);ctx.lineTo(b[0]*P.w,b[1]*P.h);ctx.stroke()}});
+  const end=e=>{if(!cur||e.pointerId!==pid)return;cur=null;pid=null;update()};
+  cv.addEventListener("pointerup",end);cv.addEventListener("pointercancel",end);
+  cv.addEventListener("touchmove",e=>{if(cur)e.preventDefault()},{passive:false});
+});
+function sizeAll(){Object.keys(PADS).forEach(sizePad)}
+let rz;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(sizeAll,120)});
+matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",sizeAll);
+
+/* ── 並べ替え ── */
+const order={};P7.forEach((_,i)=>order[i+1]=[]);
+function renderBuild(q){const ch=P7[q-1][1];const used=order[q];
+  $("slot"+q).innerHTML=used.map(j=>`<button class="chip" type="button" data-q="${q}" data-j="${j}" data-in="1">${R(ch[j])}</button>`).join("");
+  $("pool"+q).innerHTML=ch.map((c,j)=>used.includes(j)?"":`<button class="chip" type="button" data-q="${q}" data-j="${j}">${R(c)}</button>`).join("")}
+P7.forEach((_,i)=>renderBuild(i+1));
+document.addEventListener("click",e=>{if(locked)return;
+  const c=e.target.closest(".chip");
+  if(c){const q=+c.dataset.q,j=+c.dataset.j;if(c.dataset.in)order[q]=order[q].filter(x=>x!==j);else order[q].push(j);renderBuild(q);update();return}
+  const r=e.target.closest("[data-reset]");if(r){const q=+r.dataset.reset;order[q]=[];renderBuild(q);update();return}
+  const u=e.target.closest("[data-undo]");if(u){INK[u.dataset.undo].pop();sizePad(u.dataset.undo);update();return}
+  const cl=e.target.closest("[data-clear]");if(cl){if(cl.dataset.c){INK[cl.dataset.clear].length=0;sizePad(cl.dataset.clear);update();delete cl.dataset.c;cl.textContent="清除"}else{cl.dataset.c=1;cl.textContent="確定清除？";setTimeout(()=>{delete cl.dataset.c;cl.textContent="清除"},2500)}}});
+
+/* ── collect / save ── */
+const SKEY="gogogo-L3-quiz-v1";
+const val=id=>($(id)&&$(id).value||"").trim();
+const rad=n=>{const r=document.querySelector(`input[name="${n}"]:checked`);return r?r.value:""};
+const built=q=>order[q].length===P7[q-1][1].length?order[q].map(j=>PLAIN(P7[q-1][1][j])).join(""):"";
+const HW=[["p1",P1.length],["p8",P8.length],["p9",P9.length]];
+function collect(){const o={name:val("name")};
+  HW.forEach(([p,n])=>{for(let i=1;i<=n;i++)o[`${p}_${i}`]=INK[`${p}_${i}`].length?"（手寫）":""});
+  P2.forEach((_,i)=>o["p2_"+(i+1)]=rad("p2_"+(i+1)));
+  P3.forEach((_,i)=>o["p3_"+(i+1)]=rad("p3_"+(i+1)));
+  P4.forEach((_,i)=>o["p4_"+(i+1)]=val("p4_"+(i+1)));
+  KEY5.forEach((_,i)=>o["p5_"+(i+1)]=val("p5_"+(i+1)));
+  P6.forEach((_,i)=>o["p6_"+(i+1)]=rad("p6_"+(i+1)));
+  P7.forEach((_,i)=>o["p7_"+(i+1)]=built(i+1));
+  return o}
+function save(){try{localStorage.setItem(SKEY,JSON.stringify({v:collect(),order,ink:INK}))}catch(e){}}
+function load(){let s;try{s=JSON.parse(localStorage.getItem(SKEY)||"null")}catch(e){}if(!s)return;const o=s.v||{};
+  if(o.name)$("name").value=o.name;
+  Object.keys(o).forEach(k=>{if(/^p[45]_/.test(k)&&$(k)){$(k).value=o[k];return}
+    if(/^p[236]_/.test(k)&&o[k]){const r=document.querySelector(`input[name="${k}"][value="${CSS.escape(o[k])}"]`);if(r)r.checked=true}});
+  if(s.order)Object.keys(s.order).forEach(q=>{if(order[q]){order[q]=s.order[q];renderBuild(+q)}});
+  if(s.ink)Object.keys(s.ink).forEach(k=>{if(INK[k])INK[k]=s.ink[k]})}
+function update(){const o=collect();const keys=Object.keys(o).filter(k=>k!=="name");
+  const n=keys.filter(k=>o[k]).length;$("progTxt").textContent=`已作答 ${n} / ${keys.length}`;
+  KANJI.forEach((_,i)=>{const ks=keys.filter(k=>k.startsWith(`p${i+1}_`));$("st"+(i+1)).classList.toggle("on",ks.length>0&&ks.every(k=>o[k]))});
+  save();return [n,keys.length]}
+document.addEventListener("input",update);document.addEventListener("change",update);
+load();sizeAll();update();
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(sizeAll);
+
+/* ── answer sheet ── */
+function ansSheet(){const o=collect();let auto=0;
+  const mk=(got,key)=>{const ok=got===key;return `<td class="you">${got?esc(got):"—"}</td><td class="mk ${ok?"ok":"ng"}">${ok?"○":"✕"}</td>`};
+  const block=(k,title,rows,cols)=>`<div class="ak"><h3><span class="kk">大問${k}</span>${title}</h3><table class="akt"><thead><tr><th></th><th>正解</th>${cols?"<th>你的答案</th><th></th>":""}</tr></thead><tbody>${rows}</tbody></table></div>`;
+  let h="";
+  h+=block("一","読み方",P1.map((w,i)=>`<tr><td class="no">${i+1}</td><td>${w}　<b>${KEY1[i]}</b></td></tr>`).join(""));
+  h+=block("二","何時",P2.map(([hh,mm,op,k],i)=>{const g=o["p2_"+(i+1)];if(g===op[k])auto+=2;return `<tr><td class="no">${i+1}</td><td>${hh}:${String(mm).padStart(2,"0")}　<b>${op[k]}</b></td>${mk(g,op[k])}</tr>`}).join(""),1);
+  h+=block("三","案内板",KEY3.map((k,i)=>{const g=o["p3_"+(i+1)];if(g===k)auto+=2;return `<tr><td class="no">${i+1}</td><td><b>${k}</b>　${R(P3[i])}${WHY3[i]?`<br><small style="color:var(--muted)">${WHY3[i]}</small>`:""}</td>${mk(g,k)}</tr>`}).join(""),1);
+  h+=block("四","言葉",KEY4.map((k,i)=>{const g=o["p4_"+(i+1)];if(g===k)auto+=2;return `<tr><td class="no">${i+1}</td><td>${R(P4[i][1].replace(/^A：.*B：/,""))}<b>${k}</b>${R(P4[i][2])}</td>${mk(g,k)}</tr>`}).join(""),1);
+  h+=block("五","こそあど",KEY5.map((k,i)=>{const g=o["p5_"+(i+1)];if(g===k)auto+=2;return `<tr><td class="no">（${i+1}）</td><td><b>${k}</b></td>${mk(g,k)}</tr>`}).join(""),1);
+  h+=block("六","駅の地図",P6.map(([w,k],i)=>{const g=o["p6_"+(i+1)];if(g===k)auto+=2;return `<tr><td class="no">${i+1}</td><td>${R(w)}　<b>${k}</b></td>${mk(g,k)}</tr>`}).join(""),1);
+  h+=block("七","並べ替え",P7.map(([zh,ch,k],i)=>{const g=o["p7_"+(i+1)],ok=g===k;if(ok)auto+=2;return `<tr><td class="no">${i+1}</td><td><b>${k}</b></td><td class="you">${g?esc(g):"—"}</td><td class="mk ${ok?"ok":"ng"}">${ok?"○":"✕"}</td></tr>`}).join(""),1);
+  h+=block("八","会話",KEY8.map((k,i)=>`<tr><td class="no">${i+1}</td><td><b>${R(k)}</b></td></tr>`).join(""));
+  h+=block("九","わたしの場合（參考答案）",KEY9.map((k,i)=>`<tr><td class="no">${i+1}</td><td><b>${R(k)}</b></td></tr>`).join(""));
+  return {html:h,auto}}
+
+/* ── inline marking ── */
+function resHTML(ok,ans,note){return `<div class="res ${ok?"ok":"ng"}"><span class="m">${ok?"○":"✕"}</span><span>${ok?"正確":(note||"")+"正解："}${ok?"":`<b>${ans}</b>`}</span></div>`}
+function tbHTML(ans){return `<div class="res tb"><span class="m">自己對照</span><span>正解：<b>${ans}</b></span></div>`}
+function markPills(name,key){document.querySelectorAll(`input[name="${name}"]`).forEach(inp=>{const lb=inp.parentElement;if(inp.value===key)lb.classList.add("right");else if(inp.checked)lb.classList.add("wrong")})}
+function markInline(o){
+  const add=(el,html)=>el.insertAdjacentHTML("beforeend",html);
+  [...$("p1").children].forEach((el,i)=>add(el,tbHTML(KEY1[i])));
+  [...$("p2").children].forEach((el,i)=>{const [h,m,op,k]=P2[i],g=o["p2_"+(i+1)];markPills("p2_"+(i+1),op[k]);add(el,resHTML(g===op[k],op[k],g?"":"未作答・"))});
+  [...$("p3").children].forEach((el,i)=>{const g=o["p3_"+(i+1)],k=KEY3[i];markPills("p3_"+(i+1),k);add(el,resHTML(g===k,k+(WHY3[i]?"　"+WHY3[i]:""),g?"":"未作答・"))});
+  [...$("p4").children].forEach((el,i)=>{const g=o["p4_"+(i+1)],k=KEY4[i],ok=g===k;$("p4_"+(i+1)).classList.add(ok?"ok":"ng");el.classList.add("marked");add(el,resHTML(ok,k,g?"":"未作答・"))});
+  KEY5.forEach((k,i)=>{const g=o["p5_"+(i+1)],sel=$("p5_"+(i+1)),ok=g===k;sel.classList.add(ok?"ok":"ng");sel.insertAdjacentHTML("afterend",`<div class="fixc">${ok?"○":"✕ → "+k}</div>`)});
+  [...$("p6").children].forEach((el,i)=>{const g=o["p6_"+(i+1)],k=P6[i][1];markPills("p6_"+(i+1),k);add(el,resHTML(g===k,k,g?"":"未作答・"))});
+  [...$("p7").children].forEach((el,i)=>{const g=o["p7_"+(i+1)],k=P7[i][2];add(el,resHTML(g===k,k,g?"":"未作答・"))});
+  [...$("p8").children].forEach((el,i)=>add(el,tbHTML(R(KEY8[i]))));
+  [...$("p9").children].forEach((el,i)=>add(el,tbHTML(R(KEY9[i]))));
+  const pts={2:2,3:2,4:2,5:2,6:2,7:2},keys={2:P2.map((x)=>x[2][x[3]]),3:KEY3,4:KEY4,5:KEY5,6:P6.map(x=>x[1]),7:P7.map(x=>x[2])};
+  Object.keys(keys).forEach(n=>{let got=0;keys[n].forEach((k,i)=>{if(o[`p${n}_${i+1}`]===k)got+=pts[n]});
+    const z=document.querySelector(`#s${n} .sign .k`);z.insertAdjacentHTML("beforeend",`<span class="secscore">${got} / ${keys[n].length*pts[n]} 分</span>`)});
+}
+function askSubmit(){const [n,t]=update();
+  $("actions").innerHTML=`<div class="confirm"><span>${n<t?`還有 ${t-n} 題沒作答。`:""}確定交卷？交卷後會顯示解答，不能再修改。</span><button class="btn main" id="yes" type="button">確定交卷</button><button class="btn" id="no" type="button">繼續作答</button></div>`;
+  $("yes").onclick=submit;$("no").onclick=resetBar}
+function resetBar(){$("actions").innerHTML=`<button class="btn main" id="submit" type="button">交卷・看結果</button>`;$("submit").onclick=askSubmit}
+function submit(){locked=true;$("sheet").classList.add("locked");
+  document.querySelectorAll("#sheet input, #sheet select, #sheet .chip, #sheet .reset, #sheet .tools button").forEach(e=>{if(e.id!=="name")e.disabled=true});
+  markInline(collect());
+  const A=ansSheet();const r=$("result");r.hidden=false;
+  r.innerHTML=`<div class="done"><h2>解答 <small>對照正解，手寫題請逐題比對訂正</small></h2>
+  <p class="note">點選題（大問二〜七）已自動對照：${A.auto} / 60 分，每一題的對錯也已直接標在題目上（紅○＝正確，✕＝錯誤）。手寫題（大問一・八・九）共 40 分，正解標在每個手寫格下方，自己對照計分。</p>
+  <p class="note">按下方「儲存 PDF」，把作答、手寫內容和解答存成檔案，之後可以複習哪裡寫錯。</p>
+  ${A.html}</div>`;
+  $("actions").innerHTML=`<button class="btn main" id="pdf" type="button">儲存 PDF</button> <button class="btn" id="top" type="button">回到題目</button> <button class="btn" id="redo" type="button">清除並重新作答</button>`;
+  $("pdf").onclick=()=>pdfClick($("pdf"));
+  $("top").onclick=()=>$("s1").scrollIntoView();
+  $("redo").onclick=()=>{if($("redo").dataset.c){try{localStorage.removeItem(SKEY)}catch(e){}location.reload()}else{$("redo").dataset.c=1;$("redo").textContent="再按一次確認清除"}};
+  r.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})}
+
+/* ── save as PDF ── */
+const LIBS=["https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js","https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"];
+let PDF=null;
+function loadScript(src){return new Promise((ok,no)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=()=>no(new Error("load "+src));document.head.appendChild(s)})}
+function pdfName(){const nm=val("name").replace(/[\\/:*?"<>|]/g,"").trim();
+  return `第三課_単語文法検定_${nm?nm+"_":""}20261208.pdf`}
+async function buildPDF(){
+  if(!window.html2canvas)await loadScript(LIBS[0]);
+  if(!(window.jspdf&&window.jspdf.jsPDF))await loadScript(LIBS[1]);
+  if(document.fonts&&document.fonts.ready)await document.fonts.ready;
+  const sheet=$("sheet");let CP=null;
+  const W=sheet.offsetWidth,H0=sheet.offsetHeight;
+  const scale=Math.max(1,Math.min(2,Math.sqrt(15e6/(W*H0))));
+  const canvas=await html2canvas(sheet,{scale,backgroundColor:"#eef0ea",
+    onclone:doc=>{doc.documentElement.classList.add("pdfmode");
+      const sh=doc.getElementById("sheet"),sr=sh.getBoundingClientRect(),T=el=>el.getBoundingClientRect().top-sr.top;
+      const prim=[...sh.querySelectorAll("section.q,.done,.ak")].map(T),sec=[];
+      sh.querySelectorAll("section.q,.ak").forEach(sc=>{const u=[...sc.querySelectorAll(".tg,.clk,.tf,.pt-line,.ex,.build,.qa,.akt tr")];if(!u.length)return;const f=T(u[0]);u.forEach(e=>{const t=T(e);if(t>f+2)sec.push(t)})});
+      CP={prim,sec,H:sh.offsetHeight};
+      doc.querySelectorAll(".pad").forEach(el=>{const id=el.dataset.id,cv=el.querySelector("canvas"),P=PADS[id];if(!cv||!P||!P.w)return;
+        const ctx=cv.getContext("2d"),r=cv.width/P.w;ctx.setTransform(r,0,0,r,0,0);ctx.clearRect(0,0,P.w,P.h);drawStrokes(ctx,INK[id],P.w,P.h,"#1b1e23",1)})}});
+  const {jsPDF}=window.jspdf,pdf=new jsPDF({unit:"mm",format:"a4",orientation:"portrait"});
+  const M=10,PW=210-2*M,PH=297-2*M-6,pageCss=PH*W/PW,k=canvas.width/W;
+  const {prim,sec}=CP,H=Math.min(CP.H,canvas.height/k);
+  const cuts=[];let start=0;
+  const pick=(arr,lim)=>{const f=arr.map(t=>t-4).filter(t=>t>start+60&&t<=lim);return f.length?Math.max(...f):null};
+  while(H-start>pageCss){const lim=start+pageCss,cp=pick(prim,lim),cs=pick(sec,lim);let c;if(cp!==null&&lim-cp<=pageCss*.25)c=cp;else if(cp!==null||cs!==null)c=Math.max(cp??-1,cs??-1);else c=lim;cuts.push([start,c]);start=c}
+  cuts.push([start,H]);
+  cuts.forEach(([a,b],i)=>{if(i)pdf.addPage();
+    pdf.setFillColor(238,240,234);pdf.rect(0,0,210,297,"F");
+    const sy=Math.round(a*k),sh=Math.max(1,Math.round((b-a)*k)),c=document.createElement("canvas");c.width=canvas.width;c.height=sh;
+    const cx=c.getContext("2d");cx.fillStyle="#eef0ea";cx.fillRect(0,0,c.width,sh);cx.drawImage(canvas,0,sy,canvas.width,sh,0,0,canvas.width,sh);
+    pdf.addImage(c.toDataURL("image/jpeg",0.9),"JPEG",M,M,PW,(b-a)*PW/W);
+    pdf.setFontSize(9);pdf.setTextColor(120);pdf.text(`${i+1} / ${cuts.length}`,105,291,{align:"center"})});
+  return pdf}
+async function pdfClick(btn){
+  if(PDF){const fn=pdfName(),blob=PDF.output("blob");
+    try{const file=new File([blob],fn,{type:"application/pdf"});
+      if(navigator.canShare&&navigator.canShare({files:[file]})&&navigator.maxTouchPoints>0){await navigator.share({files:[file],title:fn});return}}
+    catch(e){if(e&&e.name==="AbortError")return}
+    try{PDF.save(fn)}catch(e){window.open(URL.createObjectURL(blob),"_blank")}
+    return}
+  btn.disabled=true;btn.textContent="製作中…";
+  try{PDF=await buildPDF();btn.textContent="下載 PDF ↓";btn.disabled=false}
+  catch(e){btn.textContent="製作失敗，再按一次";btn.disabled=false;PDF=null}}
+$("submit").onclick=askSubmit;
+</script>
+</body>
+</html>
